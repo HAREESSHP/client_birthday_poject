@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/((?!assets/|images/|videos/|favicon.ico).*)", "destination": "/index.html" }
+  ]
+}
+
