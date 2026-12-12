@@ -14,11 +14,13 @@ export const BIRTHDAY_CONFIG = {
 export const SECRET_VAULT = {
   passcode: '1312',
   hint: '',
-  envelopeLabel: 'A Letter For You',
-  envelopeHint: 'Tap the letter to open',
-  title: 'From the Secret Vault',
+  envelopeLabel: 'For Pavithra',
+  envelopeHint: 'Tap to open the letter',
+  title: '',
+  salutation: 'Happiest Birthday Pavithraaa! ❤️',
   message:
-    'May this new year bring you fearless curiosity, unforgettable wins, and endless reasons to smile. Happy Birthday once more — keep shining!',
+    'I hope this day brings you all the happiness you deserve. Always keep that beautiful smile on your face and never change the kind of person you are. You have such a pure heart and a genuinely beautiful soul. May all your dreams come true, and may life give you countless reasons to smile. Keep shining, stay happy and enjoy your special day to the fullest! 🥳❤️',
+  signature: '--HARI',
 };
 
 /**

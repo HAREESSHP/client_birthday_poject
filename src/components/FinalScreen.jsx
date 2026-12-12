@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Eye, EyeOff, Heart, Lock, RotateCcw, Sparkles, Unlock, X } from 'lucide-react';
+import { Eye, EyeOff, Heart, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
 import { BIRTHDAY_CONFIG, SECRET_VAULT } from '../data';
 
 /**
@@ -422,6 +422,102 @@ export function FinalScreen({ onReplay, replayKey = 0, reducedMotion = false }) 
 }
 
 /**
+ * Luminous sapphire-blue butterflies with animated flapping wings and shedding wing sparkles.
+ */
+function VaultBlueButterflies({ active }) {
+  const butterflies = useMemo(
+    () => [
+      { id: 1, tx: '-36vw', ty: '-34vh', rot: '-22deg', delay: '0s', scale: 1.06 },
+      { id: 2, tx: '34vw', ty: '-34vh', rot: '20deg', delay: '0.12s', scale: 1.0 },
+      { id: 3, tx: '-38vw', ty: '28vh', rot: '-14deg', delay: '0.24s', scale: 0.92 },
+      { id: 4, tx: '38vw', ty: '26vh', rot: '18deg', delay: '0.18s', scale: 0.96 },
+      { id: 5, tx: '-16vw', ty: '-40vh', rot: '-8deg', delay: '0.32s', scale: 0.9 },
+      { id: 6, tx: '18vw', ty: '-40vh', rot: '12deg', delay: '0.38s', scale: 0.94 },
+      { id: 7, tx: '0vw', ty: '-43vh', rot: '4deg', delay: '0.06s', scale: 1.08 },
+    ],
+    []
+  );
+
+  if (!active) return null;
+
+  return (
+    <div className="vault-butterflies-stage" aria-hidden="true">
+      {butterflies.map((b) => (
+        <div
+          key={b.id}
+          className="blue-butterfly-actor"
+          style={{
+            '--tx': b.tx,
+            '--ty': b.ty,
+            '--brot': b.rot,
+            '--bscale': b.scale,
+            '--bdelay': b.delay,
+          }}
+        >
+          {/* Sparkles shedding continuously from left & right wings */}
+          <span className="wing-sparkle ws-1" />
+          <span className="wing-sparkle ws-2" />
+          <span className="wing-sparkle ws-3" />
+          <span className="wing-sparkle ws-4" />
+
+          <div className="butterfly-wings-rig">
+            <svg
+              className="butterfly-wing butterfly-wing-left"
+              width="34"
+              height="44"
+              viewBox="0 0 34 44"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id={`bwL-${b.id}`} x1="0" y1="0" x2="34" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#9be8ff" />
+                  <stop offset="45%" stopColor="#3b9eff" />
+                  <stop offset="100%" stopColor="#1646c4" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M32 21C24 4 6 1 2 10C-1 17 9 23 22 24C11 26 5 33 10 40C15 45 27 39 32 26Z"
+                fill={`url(#bwL-${b.id})`}
+                stroke="#d6f4ff"
+                strokeWidth="0.9"
+              />
+              <circle cx="13" cy="14" r="2.2" fill="#e6f9ff" opacity="0.75" />
+              <circle cx="17" cy="33" r="1.6" fill="#e6f9ff" opacity="0.65" />
+            </svg>
+
+            <span className="butterfly-body" />
+
+            <svg
+              className="butterfly-wing butterfly-wing-right"
+              width="34"
+              height="44"
+              viewBox="0 0 34 44"
+              fill="none"
+            >
+              <defs>
+                <linearGradient id={`bwR-${b.id}`} x1="34" y1="0" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#9be8ff" />
+                  <stop offset="45%" stopColor="#3b9eff" />
+                  <stop offset="100%" stopColor="#1646c4" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M2 21C10 4 28 1 32 10C35 17 25 23 12 24C23 26 29 33 24 40C19 45 7 39 2 26Z"
+                fill={`url(#bwR-${b.id})`}
+                stroke="#d6f4ff"
+                strokeWidth="0.9"
+              />
+              <circle cx="21" cy="14" r="2.2" fill="#e6f9ff" opacity="0.75" />
+              <circle cx="17" cy="33" r="1.6" fill="#e6f9ff" opacity="0.65" />
+            </svg>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
  * Closing site footer with pillars line, copyright notice, and right-aligned Secret Vault modal.
  */
 export function SiteFooter() {
@@ -429,8 +525,18 @@ export function SiteFooter() {
   const [passcodeInput, setPasscodeInput] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [openingEnvelope, setOpeningEnvelope] = useState(false);
+  const [butterfliesActive, setButterfliesActive] = useState(false);
   const [letterOpened, setLetterOpened] = useState(false);
   const [errorText, setErrorText] = useState('');
+  const timersRef = useRef([]);
+
+  const clearVaultTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+  };
+
+  useEffect(() => () => clearVaultTimers(), []);
 
   useEffect(() => {
     if (!vaultOpen) return undefined;
@@ -461,10 +567,30 @@ export function SiteFooter() {
   };
 
   const handleLockAgain = () => {
+    clearVaultTimers();
     setUnlocked(false);
+    setOpeningEnvelope(false);
+    setButterfliesActive(false);
     setLetterOpened(false);
     setPasscodeInput('');
     setErrorText('');
+  };
+
+  const handleOpenLetter = () => {
+    if (openingEnvelope || letterOpened) return;
+    clearVaultTimers();
+    setOpeningEnvelope(true);
+
+    const t1 = window.setTimeout(() => {
+      setButterfliesActive(true);
+    }, 320);
+
+    const t2 = window.setTimeout(() => {
+      setLetterOpened(true);
+      setOpeningEnvelope(false);
+    }, 1750);
+
+    timersRef.current = [t1, t2];
   };
 
   return (
@@ -494,7 +620,12 @@ export function SiteFooter() {
           aria-label="Secret Vault"
           onClick={handleClose}
         >
-          <div className="vault-modal" onClick={(e) => e.stopPropagation()}>
+          <VaultBlueButterflies active={unlocked && butterfliesActive} />
+
+          <div
+            className={`vault-modal ${unlocked ? 'vault-stage-physical' : ''} ${letterOpened ? 'vault-letter-active' : ''}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               className="vault-close-btn"
@@ -551,32 +682,53 @@ export function SiteFooter() {
                 </button>
               </form>
             ) : !letterOpened ? (
-              <div className="vault-unlocked">
-                <div className="vault-icon-badge unlocked" aria-hidden="true">
-                  <Unlock size={22} />
-                </div>
-                <h3 className="vault-title">Vault Unlocked</h3>
-
+              <div className="vault-physical-wrap">
                 <button
                   type="button"
-                  className="vault-envelope-btn"
-                  onClick={() => setLetterOpened(true)}
+                  className={`physical-envelope ${openingEnvelope ? 'is-opening' : ''}`}
+                  onClick={handleOpenLetter}
+                  aria-label="Open physical birthday letter"
                 >
-                  <span className="vault-envelope-flap" aria-hidden="true" />
-                  <span className="vault-wax-seal" aria-hidden="true">
-                    <Heart size={18} fill="currentColor" />
+                  {/* Realistic folded paper seams */}
+                  <span className="env-folds-clip" aria-hidden="true">
+                    <span className="env-pocket-glow" />
+                    <span className="env-fold-left" />
+                    <span className="env-fold-right" />
+                    <span className="env-fold-bottom" />
                   </span>
-                  <span className="vault-envelope-title">{SECRET_VAULT.envelopeLabel}</span>
-                  <span className="vault-envelope-hint">{SECRET_VAULT.envelopeHint}</span>
+                  <span className="env-top-flap" aria-hidden="true" />
+
+                  <span className="env-wax-seal" aria-hidden="true">
+                    <Heart size={20} fill="currentColor" />
+                  </span>
+
+                  <span className="env-recipient">{SECRET_VAULT.envelopeLabel}</span>
+                  <span className="env-tap-cue">{SECRET_VAULT.envelopeHint}</span>
                 </button>
               </div>
             ) : (
-              <div className="vault-unlocked vault-letter-open">
-                <h3 className="vault-title">{SECRET_VAULT.title}</h3>
+              <div className="vault-physical-wrap vault-letter-open">
+                <article className="physical-letter-paper">
+                  <div className="letter-crest" aria-hidden="true">
+                    <span className="letter-crest-line" />
+                    <Heart size={14} fill="currentColor" />
+                    <span className="letter-crest-line" />
+                  </div>
 
-                <div className="vault-letter-sheet">
-                  <p className="vault-secret-message">{SECRET_VAULT.message}</p>
-                </div>
+                  {SECRET_VAULT.title && (
+                    <h3 className="letter-heading">{SECRET_VAULT.title}</h3>
+                  )}
+
+                  {SECRET_VAULT.salutation && (
+                    <p className="letter-salutation">{SECRET_VAULT.salutation}</p>
+                  )}
+
+                  <p className="letter-body">{SECRET_VAULT.message}</p>
+
+                  {SECRET_VAULT.signature && (
+                    <p className="letter-signature">{SECRET_VAULT.signature}</p>
+                  )}
+                </article>
 
                 <div className="vault-actions">
                   <button type="button" className="vault-lock-btn" onClick={handleLockAgain}>
