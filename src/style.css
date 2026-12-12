@@ -2224,3 +2224,94 @@ body {
   animation-iteration-count: 1 !important;
   transition-duration: 0.001ms !important;
 }
+
+/* =========================================================
+   Realtime Blue Butterfly Cursor & Downward Scroll Flyer
+   ========================================================= */
+@media (hover: hover) and (pointer: fine) {
+  html.butterfly-cursor-enabled,
+  html.butterfly-cursor-enabled * {
+    cursor: none !important;
+  }
+}
+
+.butterfly-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cursor-butterfly-actor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease;
+  --flap-dur: 340ms;
+}
+
+.cursor-butterfly-rig {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  perspective: 420px;
+  filter: drop-shadow(0 0 10px rgba(74, 186, 255, 0.78))
+    drop-shadow(0 4px 10px rgba(10, 20, 60, 0.45));
+  transition: filter 0.2s ease;
+}
+
+.cursor-butterfly-rig.is-scrolling-fast {
+  filter: drop-shadow(0 0 15px rgba(125, 224, 255, 0.95))
+    drop-shadow(0 0 24px rgba(59, 158, 255, 0.65));
+}
+
+.cursor-bf-wing {
+  display: block;
+}
+
+.cursor-bf-wing-left {
+  transform-origin: right center;
+  animation: butterflyFlapLeft var(--flap-dur) ease-in-out infinite alternate;
+}
+
+.cursor-bf-wing-right {
+  transform-origin: left center;
+  animation: butterflyFlapRight var(--flap-dur) ease-in-out infinite alternate;
+}
+
+.cursor-bf-body {
+  position: relative;
+  width: 3.5px;
+  height: 17px;
+  margin: 0 -2px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #dcf6ff, #17409e);
+  z-index: 2;
+}
+
+.cursor-bf-antennae {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 10px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-top: 1.4px solid rgba(196, 240, 255, 0.85);
+  border-left: 1.2px solid transparent;
+  border-right: 1.2px solid transparent;
+  border-radius: 50% 50% 0 0;
+}
+
+.cursor-wing-spark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #98ebff 52%, rgba(59, 158, 255, 0) 100%);
+  box-shadow:
+    0 0 8px #8be5ff,
+    0 0 14px rgba(59, 158, 255, 0.78);
+  will-change: transform, opacity;
+}

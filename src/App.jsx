@@ -12,6 +12,7 @@ import { FriendVideoOverlay } from './components/FriendRoom';
 import { ElevatorBadge } from './components/Elevator';
 import { Memories } from './components/Memories';
 import { FinalScreen, SiteFooter } from './components/FinalScreen';
+import { ButterflyCursor } from './components/ButterflyCursor';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -190,6 +191,9 @@ export function App() {
 
       {/* Bottom-right arrow-shaped scroll progress indicator */}
       <ScrollProgressArrow progress={totalProgress} />
+
+      {/* Realtime sapphire-blue butterfly cursor & scroll flyer */}
+      <ButterflyCursor progress={totalProgress} reducedMotion={reducedMotion} />
     </div>
   );
 }
