@@ -11,7 +11,7 @@ import {
 import { FriendVideoOverlay } from './components/FriendRoom';
 import { ElevatorBadge } from './components/Elevator';
 import { Memories } from './components/Memories';
-import { FinalScreen } from './components/FinalScreen';
+import { FinalScreen, SiteFooter } from './components/FinalScreen';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -184,6 +184,8 @@ export function App() {
           replayKey={replayCount}
           reducedMotion={reducedMotion}
         />
+
+        <SiteFooter />
       </main>
 
       {/* Bottom-right arrow-shaped scroll progress indicator */}

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Float } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { Heart, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { getRoomTheme } from '../data';
@@ -43,49 +42,46 @@ function FairyLights({ accent }) {
 }
 
 /**
- * Theme-specific 3D interior props so every floor feels distinct and lived-in.
+ * Theme-specific grounded 3D interior showcase pieces so every floor feels distinct and lived-in.
  */
 function ThemeProps({ propStyle, accent, glow }) {
   const spinRef = useRef();
 
   useFrame(({ clock }) => {
     if (!spinRef.current) return;
-    spinRef.current.rotation.y = clock.elapsedTime * 0.5;
+    spinRef.current.rotation.y = clock.elapsedTime * 0.45;
   });
 
   if (propStyle === 'stars') {
     return (
       <group>
-        <Float speed={2.0} floatIntensity={0.2}>
-          <group ref={spinRef} position={[1.08, 2.02, -0.78]}>
-            <mesh>
-              <octahedronGeometry args={[0.19, 0]} />
-              <meshStandardMaterial
-                color="#ffe57f"
-                emissive="#ffd54f"
-                emissiveIntensity={0.85}
-                metalness={0.4}
-              />
-            </mesh>
-          </group>
-        </Float>
-        <group position={[-1.92, 0, -0.82]}>
-          <mesh position={[0, 0.34, 0]} castShadow>
-            <cylinderGeometry args={[0.2, 0.22, 0.68, 16]} />
+        {/* Fluted bedside pedestal with glowing celestial orb lamp */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.21, 0.23, 0.68, 18]} />
             <meshStandardMaterial color="#3c2652" roughness={0.5} />
           </mesh>
-          <mesh position={[0, 0.72, 0]}>
-            <cylinderGeometry args={[0.03, 0.04, 0.14, 10]} />
-            <meshStandardMaterial color="#e6b89c" metalness={0.7} roughness={0.25} />
+          <mesh position={[0, 0.69, 0]}>
+            <cylinderGeometry args={[0.23, 0.23, 0.04, 18]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
           </mesh>
-          <mesh position={[0, 0.92, 0]}>
-            <sphereGeometry args={[0.16, 16, 14]} />
+          <mesh position={[0, 0.77, 0]}>
+            <cylinderGeometry args={[0.032, 0.042, 0.14, 10]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 0.96, 0]}>
+            <sphereGeometry args={[0.16, 18, 16]} />
             <meshStandardMaterial
               color={glow}
               emissive={glow}
-              emissiveIntensity={0.95}
-              roughness={0.2}
+              emissiveIntensity={1.0}
+              roughness={0.18}
             />
+          </mesh>
+          {/* Seated brass geometric star accent on marble plinth */}
+          <mesh ref={spinRef} position={[0.15, 0.8, 0.12]}>
+            <octahedronGeometry args={[0.075, 0]} />
+            <meshStandardMaterial color="#ffe57f" emissive="#ffd54f" emissiveIntensity={0.7} metalness={0.5} />
           </mesh>
         </group>
       </group>
@@ -95,27 +91,24 @@ function ThemeProps({ propStyle, accent, glow }) {
   if (propStyle === 'lanterns') {
     return (
       <group>
-        <Float speed={1.9} floatIntensity={0.22}>
-          <group position={[1.08, 2.02, -0.76]}>
-            <mesh>
-              <sphereGeometry args={[0.18, 16, 14]} />
-              <meshStandardMaterial
-                color="#ffbe76"
-                emissive="#ff9f43"
-                emissiveIntensity={0.95}
-                roughness={0.3}
-              />
-            </mesh>
-          </group>
-        </Float>
-        <group position={[-1.92, 0, -0.76]}>
-          <mesh position={[0, 0.24, 0]} castShadow>
-            <boxGeometry args={[0.48, 0.48, 0.48]} />
-            <meshStandardMaterial color="#87453a" roughness={0.45} />
+        {/* Grounded brass & warm amber floor lantern + wrapped birthday gift */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.48, 0.4, 0.48]} />
+            <meshStandardMaterial color="#87453a" roughness={0.46} />
           </mesh>
-          <mesh position={[0, 0.5, 0]}>
-            <boxGeometry args={[0.52, 0.08, 0.52]} />
-            <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.3} />
+          <mesh position={[0, 0.42, 0]}>
+            <boxGeometry args={[0.52, 0.06, 0.52]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.62} roughness={0.28} />
+          </mesh>
+          {/* Lantern housing sitting solidly on the cabinet */}
+          <mesh position={[0, 0.62, 0]} castShadow>
+            <cylinderGeometry args={[0.13, 0.14, 0.34, 8]} />
+            <meshStandardMaterial color="#ffbe76" emissive="#ff9f43" emissiveIntensity={0.95} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.81, 0]}>
+            <coneGeometry args={[0.16, 0.1, 8]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.24} />
           </mesh>
         </group>
       </group>
@@ -125,30 +118,33 @@ function ThemeProps({ propStyle, accent, glow }) {
   if (propStyle === 'plants') {
     return (
       <group>
-        <group position={[-1.92, 0, -0.76]}>
-          <mesh position={[0, 0.24, 0]} castShadow>
-            <cylinderGeometry args={[0.21, 0.16, 0.48, 16]} />
-            <meshStandardMaterial color="#e0cabf" roughness={0.58} />
+        {/* Tall indoor botanical olive/monstera tree in ceramic ribbed planter */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.21, 0.16, 0.48, 18]} />
+            <meshStandardMaterial color="#e0cabf" roughness={0.55} />
           </mesh>
-          <mesh position={[0, 0.58, 0]}>
-            <cylinderGeometry args={[0.025, 0.03, 0.3, 8]} />
+          <mesh position={[0, 0.48, 0]}>
+            <cylinderGeometry args={[0.22, 0.22, 0.04, 18]} />
+            <meshStandardMaterial color="#c99f87" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 0.68, 0]}>
+            <cylinderGeometry args={[0.028, 0.036, 0.42, 8]} />
             <meshStandardMaterial color="#594132" roughness={0.78} />
           </mesh>
-          <mesh position={[-0.08, 0.74, 0.04]} castShadow>
-            <dodecahedronGeometry args={[0.21, 1]} />
+          <mesh position={[-0.1, 0.88, 0.05]} castShadow>
+            <dodecahedronGeometry args={[0.22, 1]} />
             <meshStandardMaterial color="#348c6f" roughness={0.6} />
           </mesh>
-          <mesh position={[0.1, 0.84, -0.05]} castShadow>
-            <dodecahedronGeometry args={[0.18, 1]} />
+          <mesh position={[0.11, 1.0, -0.04]} castShadow>
+            <dodecahedronGeometry args={[0.19, 1]} />
             <meshStandardMaterial color="#42a384" roughness={0.58} />
           </mesh>
-        </group>
-        <Float speed={2.2} floatIntensity={0.2}>
-          <mesh ref={spinRef} position={[1.08, 1.96, -0.76]}>
-            <torusGeometry args={[0.17, 0.042, 10, 24]} />
-            <meshStandardMaterial color="#e6b89c" metalness={0.75} roughness={0.22} />
+          <mesh position={[0, 1.12, 0.04]} castShadow>
+            <dodecahedronGeometry args={[0.15, 1]} />
+            <meshStandardMaterial color="#4eb896" roughness={0.56} />
           </mesh>
-        </Float>
+        </group>
       </group>
     );
   }
@@ -156,16 +152,25 @@ function ThemeProps({ propStyle, accent, glow }) {
   if (propStyle === 'disco') {
     return (
       <group>
-        <Float speed={2.1} floatIntensity={0.2}>
-          <mesh ref={spinRef} position={[0.98, 2.15, -0.68]}>
-            <icosahedronGeometry args={[0.24, 2]} />
-            <meshStandardMaterial color="#fae1cf" metalness={0.92} roughness={0.12} />
+        {/* Brushed-brass showcase plinth holding rotating champagne mirror disco orb */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.22, 0.24, 0.68, 20]} />
+            <meshStandardMaterial color="#2e1e36" roughness={0.44} />
           </mesh>
-        </Float>
-        <mesh position={[-1.92, 0.27, -0.76]} castShadow>
-          <cylinderGeometry args={[0.26, 0.26, 0.54, 20]} />
-          <meshStandardMaterial color={accent} roughness={0.4} metalness={0.3} />
-        </mesh>
+          <mesh position={[0, 0.7, 0]}>
+            <cylinderGeometry args={[0.25, 0.25, 0.05, 20]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.8} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, 0.77, 0]}>
+            <cylinderGeometry args={[0.04, 0.07, 0.1, 14]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.8} roughness={0.2} />
+          </mesh>
+          <mesh ref={spinRef} position={[0, 1.0, 0]} castShadow>
+            <icosahedronGeometry args={[0.21, 2]} />
+            <meshStandardMaterial color="#fae1cf" metalness={0.94} roughness={0.1} />
+          </mesh>
+        </group>
       </group>
     );
   }
@@ -173,30 +178,25 @@ function ThemeProps({ propStyle, accent, glow }) {
   if (propStyle === 'crystals') {
     return (
       <group>
-        <Float speed={2.0} floatIntensity={0.22}>
-          <mesh ref={spinRef} position={[1.08, 2.02, -0.76]}>
-            <octahedronGeometry args={[0.22, 0]} />
+        {/* Midnight-sapphire plinth with illuminated faceted crystal lamp */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.19, 0.22, 0.64, 18]} />
+            <meshStandardMaterial color="#1f2d52" roughness={0.44} />
+          </mesh>
+          <mesh position={[0, 0.66, 0]}>
+            <cylinderGeometry args={[0.22, 0.22, 0.04, 18]} />
+            <meshStandardMaterial color="#d8e6ff" metalness={0.78} roughness={0.22} />
+          </mesh>
+          <mesh ref={spinRef} position={[0, 0.9, 0]}>
+            <octahedronGeometry args={[0.19, 0]} />
             <meshStandardMaterial
               color={glow}
               emissive={accent}
               emissiveIntensity={0.95}
               metalness={0.55}
-              roughness={0.15}
+              roughness={0.14}
             />
-          </mesh>
-        </Float>
-        <group position={[-1.92, 0, -0.76]}>
-          <mesh position={[0, 0.3, 0]} castShadow>
-            <cylinderGeometry args={[0.18, 0.2, 0.6, 16]} />
-            <meshStandardMaterial color="#1f2d52" roughness={0.45} />
-          </mesh>
-          <mesh position={[0, 0.68, 0]}>
-            <cylinderGeometry args={[0.028, 0.035, 0.14, 10]} />
-            <meshStandardMaterial color="#d8e6ff" metalness={0.75} roughness={0.22} />
-          </mesh>
-          <mesh position={[0, 0.88, 0]}>
-            <sphereGeometry args={[0.16, 16, 14]} />
-            <meshStandardMaterial color={glow} emissive={accent} emissiveIntensity={1.05} roughness={0.2} />
           </mesh>
         </group>
       </group>
@@ -206,58 +206,94 @@ function ThemeProps({ propStyle, accent, glow }) {
   if (propStyle === 'blossoms') {
     return (
       <group>
-        <Float speed={2.1} floatIntensity={0.22}>
-          <group ref={spinRef} position={[1.08, 2.0, -0.76]}>
-            <mesh>
-              <torusGeometry args={[0.18, 0.045, 10, 24]} />
-              <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={0.65} roughness={0.25} />
-            </mesh>
-            <mesh>
-              <sphereGeometry args={[0.08, 12, 10]} />
-              <meshStandardMaterial color={glow} emissive={glow} emissiveIntensity={1.1} />
-            </mesh>
-          </group>
-        </Float>
-        <group position={[-1.92, 0, -0.76]}>
-          <mesh position={[0, 0.22, 0]} castShadow>
-            <cylinderGeometry args={[0.16, 0.2, 0.44, 16]} />
-            <meshStandardMaterial color="#e8cdd6" roughness={0.5} />
+        {/* Sculpted ceramic urn with layered rose & blush floral bouquet */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.2, 0.22, 0.48, 18]} />
+            <meshStandardMaterial color="#3c1b2e" roughness={0.48} />
           </mesh>
-          <mesh position={[-0.06, 0.54, 0.03]}>
-            <sphereGeometry args={[0.14, 12, 10]} />
-            <meshStandardMaterial color={accent} roughness={0.65} />
+          <mesh position={[0, 0.56, 0]} castShadow>
+            <cylinderGeometry args={[0.14, 0.11, 0.24, 16]} />
+            <meshStandardMaterial color="#f2dce4" roughness={0.35} />
           </mesh>
-          <mesh position={[0.08, 0.58, -0.04]}>
+          <mesh position={[-0.07, 0.74, 0.04]}>
             <sphereGeometry args={[0.12, 12, 10]} />
-            <meshStandardMaterial color={glow} roughness={0.65} />
+            <meshStandardMaterial color={accent} roughness={0.62} />
+          </mesh>
+          <mesh position={[0.08, 0.77, -0.04]}>
+            <sphereGeometry args={[0.11, 12, 10]} />
+            <meshStandardMaterial color={glow} roughness={0.62} />
+          </mesh>
+          <mesh position={[0.01, 0.84, 0.03]}>
+            <sphereGeometry args={[0.095, 12, 10]} />
+            <meshStandardMaterial color="#ffd1df" roughness={0.6} />
           </mesh>
         </group>
       </group>
     );
   }
 
+  if (propStyle === 'candles') {
+    return (
+      <group>
+        {/* Pearl & brushed-brass plinth with glowing triple candle arrangement */}
+        <group position={[-1.92, 0, -0.98]}>
+          <mesh position={[0, 0.28, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.2, 0.22, 0.56, 18]} />
+            <meshStandardMaterial color="#372552" roughness={0.46} />
+          </mesh>
+          <mesh position={[0, 0.58, 0]}>
+            <cylinderGeometry args={[0.23, 0.23, 0.04, 18]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
+          </mesh>
+          {[
+            { x: -0.07, h: 0.22, z: 0.02 },
+            { x: 0.02, h: 0.3, z: -0.04 },
+            { x: 0.08, h: 0.17, z: 0.05 },
+          ].map((c, idx) => (
+            <group key={idx} position={[c.x, 0.6, c.z]}>
+              <mesh position={[0, c.h / 2, 0]}>
+                <cylinderGeometry args={[0.036, 0.038, c.h, 12]} />
+                <meshStandardMaterial color="#f8ecf5" roughness={0.35} />
+              </mesh>
+              <mesh position={[0, c.h + 0.03, 0]}>
+                <sphereGeometry args={[0.026, 8, 8]} />
+                <meshStandardMaterial color="#ffd166" emissive="#ffb703" emissiveIntensity={1.5} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      </group>
+    );
+  }
+
+  // Default 'hearts' — Tiered satin birthday gift stack & ribbon bows
   return (
     <group>
-      <Float speed={2.0} floatIntensity={0.24}>
-        <group position={[1.08, 1.96, -0.76]}>
-          <mesh position={[-0.14, 0, 0]} castShadow>
-            <sphereGeometry args={[0.18, 18, 16]} />
-            <meshStandardMaterial color="#c95b84" metalness={0.45} roughness={0.18} />
-          </mesh>
-          <mesh position={[0.17, 0.16, 0.06]} castShadow>
-            <sphereGeometry args={[0.15, 18, 16]} />
-            <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.18} />
-          </mesh>
-        </group>
-      </Float>
-      <group position={[-1.92, 0, -0.76]}>
-        <mesh position={[0, 0.24, 0]} castShadow>
-          <boxGeometry args={[0.46, 0.48, 0.46]} />
-          <meshStandardMaterial color="#73345f" roughness={0.42} />
+      <group position={[-1.92, 0, -0.98]}>
+        <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.48, 0.44, 0.48]} />
+          <meshStandardMaterial color="#6e3056" roughness={0.44} />
         </mesh>
-        <mesh position={[0, 0.5, 0]}>
-          <boxGeometry args={[0.5, 0.08, 0.5]} />
-          <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.25} />
+        <mesh position={[0, 0.46, 0]}>
+          <boxGeometry args={[0.52, 0.07, 0.52]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.58} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.65, 0]} castShadow>
+          <boxGeometry args={[0.32, 0.3, 0.32]} />
+          <meshStandardMaterial color="#a63c67" roughness={0.42} />
+        </mesh>
+        <mesh position={[0, 0.81, 0]}>
+          <boxGeometry args={[0.35, 0.05, 0.35]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.6} roughness={0.25} />
+        </mesh>
+        <mesh position={[-0.06, 0.87, 0]} rotation={[0, 0, 0.4]}>
+          <torusGeometry args={[0.055, 0.018, 8, 14]} />
+          <meshStandardMaterial color="#fae1cf" metalness={0.5} roughness={0.28} />
+        </mesh>
+        <mesh position={[0.06, 0.87, 0]} rotation={[0, 0, -0.4]}>
+          <torusGeometry args={[0.055, 0.018, 8, 14]} />
+          <meshStandardMaterial color="#fae1cf" metalness={0.5} roughness={0.28} />
         </mesh>
       </group>
     </group>
@@ -370,50 +406,56 @@ export function FriendRoom3D({
         <meshStandardMaterial color={theme.trim} metalness={0.35} roughness={0.38} />
       </mesh>
 
-      {/* Recessed Moonlit Window with Mullions & Sheer Side Curtains */}
+      {/* Recessed Moonlit Window with Brass Curtain Rod & Full-Length Sheer Drapes */}
       <group position={[1.32, 1.64, -1.53]}>
         <mesh>
-          <boxGeometry args={[0.98, 1.16, 0.06]} />
+          <boxGeometry args={[1.02, 1.24, 0.06]} />
           <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.28} />
         </mesh>
         <mesh position={[0, 0, 0.035]}>
-          <planeGeometry args={[0.82, 1.0]} />
+          <planeGeometry args={[0.86, 1.08]} />
           <meshStandardMaterial
-            color="#1a1236"
+            color="#161030"
             emissive="#4a2e82"
             emissiveIntensity={0.56}
           />
         </mesh>
         <mesh position={[0, 0, 0.045]}>
-          <boxGeometry args={[0.03, 1.0, 0.02]} />
+          <boxGeometry args={[0.03, 1.08, 0.02]} />
           <meshStandardMaterial color="#e6b89c" metalness={0.5} />
         </mesh>
         <mesh position={[0, 0, 0.045]}>
-          <boxGeometry args={[0.82, 0.03, 0.02]} />
+          <boxGeometry args={[0.86, 0.03, 0.02]} />
           <meshStandardMaterial color="#e6b89c" metalness={0.5} />
         </mesh>
-        <mesh position={[0.18, 0.24, 0.04]}>
+        <mesh position={[0.18, 0.26, 0.04]}>
           <circleGeometry args={[0.11, 20]} />
           <meshBasicMaterial color="#fae1cf" />
         </mesh>
-        <mesh position={[-0.36, 0, 0.07]}>
-          <cylinderGeometry args={[0.08, 0.11, 1.24, 12]} />
-          <meshStandardMaterial color="#e3cfd9" transparent opacity={0.82} roughness={0.88} />
+        {/* Brushed-brass curtain rod & finials */}
+        <mesh position={[0, 0.72, 0.085]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.018, 0.018, 1.32, 10]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.8} roughness={0.22} />
         </mesh>
-        <mesh position={[0.36, 0, 0.07]}>
-          <cylinderGeometry args={[0.08, 0.11, 1.24, 12]} />
-          <meshStandardMaterial color="#e3cfd9" transparent opacity={0.82} roughness={0.88} />
+        {/* Full-length pleated curtains */}
+        <mesh position={[-0.44, -0.34, 0.09]}>
+          <cylinderGeometry args={[0.09, 0.12, 2.12, 12]} />
+          <meshStandardMaterial color="#e6d4de" transparent opacity={0.84} roughness={0.88} />
+        </mesh>
+        <mesh position={[0.44, -0.34, 0.09]}>
+          <cylinderGeometry args={[0.09, 0.12, 2.12, 12]} />
+          <meshStandardMaterial color="#e6d4de" transparent opacity={0.84} roughness={0.88} />
         </mesh>
       </group>
 
-      {/* Framed artwork on left back wall */}
-      <group position={[-1.94, 1.84, -1.53]}>
+      {/* Framed artwork + warm wall sconce on left back wall */}
+      <group position={[-1.94, 1.88, -1.53]}>
         <mesh castShadow>
-          <boxGeometry args={[0.56, 0.66, 0.05]} />
+          <boxGeometry args={[0.56, 0.68, 0.05]} />
           <meshStandardMaterial color="#e6b89c" metalness={0.65} roughness={0.28} />
         </mesh>
         <mesh position={[0, 0, 0.032]}>
-          <planeGeometry args={[0.42, 0.52]} />
+          <planeGeometry args={[0.42, 0.54]} />
           <meshStandardMaterial color="#241733" roughness={0.6} />
         </mesh>
         <mesh position={[0, 0.02, 0.042]}>
@@ -426,14 +468,53 @@ export function FriendRoom3D({
         </mesh>
       </group>
 
+      {/* Warm brushed-brass wall sconce between TV & window */}
+      <group position={[0.42, 1.88, -1.52]}>
+        <mesh>
+          <cylinderGeometry args={[0.06, 0.06, 0.04, 14]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.8} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.1, 0.08]}>
+          <sphereGeometry args={[0.075, 14, 12]} />
+          <meshStandardMaterial color="#fff3de" emissive="#fae1cf" emissiveIntensity={1.2} />
+        </mesh>
+      </group>
+
       <FairyLights accent={theme.accent} />
 
-      {/* Left architectural wall (or open unobstructed cased archway on Floor 0) */}
+      {/* Left architectural wall with tall mirror & console on Floors 2-7 (or open archway on Floor 1) */}
       {!openLeftWall ? (
-        <mesh position={[-2.44, 1.61, 0.05]} receiveShadow>
-          <boxGeometry args={[0.14, 3.22, 3.4]} />
-          <meshStandardMaterial map={textures?.wallMap} color={theme.wall} roughness={0.72} />
-        </mesh>
+        <group>
+          <mesh position={[-2.44, 1.61, 0.05]} receiveShadow>
+            <boxGeometry args={[0.14, 3.22, 3.4]} />
+            <meshStandardMaterial map={textures?.wallMap} color={theme.wall} roughness={0.72} />
+          </mesh>
+          {/* Tall framed left-wall accent mirror & sleek bookcase console */}
+          <group position={[-2.35, 1.66, 0.18]} rotation={[0, Math.PI / 2, 0]}>
+            <mesh>
+              <boxGeometry args={[0.74, 1.24, 0.04]} />
+              <meshStandardMaterial color="#e6b89c" metalness={0.72} roughness={0.24} />
+            </mesh>
+            <mesh position={[0, 0, 0.024]}>
+              <planeGeometry args={[0.62, 1.12]} />
+              <meshStandardMaterial color="#3c2a4d" metalness={0.86} roughness={0.14} />
+            </mesh>
+          </group>
+          <group position={[-2.18, 0, 0.2]}>
+            <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.38, 0.56, 1.05]} />
+              <meshStandardMaterial map={textures?.woodMap} color="#7d5242" roughness={0.44} />
+            </mesh>
+            <mesh position={[0, 0.72, -0.22]} castShadow>
+              <boxGeometry args={[0.2, 0.14, 0.28]} />
+              <meshStandardMaterial color={theme.trim} roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0.78, 0.22]}>
+              <cylinderGeometry args={[0.07, 0.055, 0.24, 14]} />
+              <meshStandardMaterial color="#f2dce4" roughness={0.35} />
+            </mesh>
+          </group>
+        </group>
       ) : (
         <group position={[-2.44, 0, 0]}>
           {/* Back jamb */}
@@ -475,34 +556,64 @@ export function FriendRoom3D({
         </mesh>
       </group>
 
-      {/* Warm Walnut & Brass Credenza + Slim OLED Cinema TV */}
+      {/* Fluted Wood Media Feature Wall, Styled Walnut Credenza & Cinema OLED TV */}
       <group position={[-0.75, 0, -1.1]}>
+        {/* Architectural fluted wood slat backing */}
+        {[-0.76, -0.46, -0.16, 0.16, 0.46, 0.76].map((sx, i) => (
+          <mesh key={i} position={[sx, 1.38, -0.4]} castShadow>
+            <boxGeometry args={[0.09, 2.38, 0.04]} />
+            <meshStandardMaterial map={textures?.woodMap} color="#6b4436" roughness={0.48} />
+          </mesh>
+        ))}
+
         <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.7, 0.46, 0.48]} />
+          <boxGeometry args={[1.82, 0.46, 0.5]} />
           <meshStandardMaterial map={textures?.woodMap} color="#7d5242" roughness={0.44} />
         </mesh>
         {/* Brass drawer pulls */}
-        {[-0.45, 0.45].map((hx, i) => (
-          <mesh key={i} position={[hx, 0.36, 0.25]}>
-            <boxGeometry args={[0.24, 0.03, 0.03]} />
+        {[-0.5, 0, 0.5].map((hx, i) => (
+          <mesh key={i} position={[hx, 0.36, 0.26]}>
+            <boxGeometry args={[0.2, 0.028, 0.03]} />
             <meshStandardMaterial color="#e6b89c" metalness={0.8} roughness={0.22} />
           </mesh>
         ))}
         {/* Credenza brass legs */}
-        {[-0.68, 0.68].map((lx, i) => (
+        {[-0.74, 0.74].map((lx, i) => (
           <mesh key={i} position={[lx, 0.06, 0]}>
             <cylinderGeometry args={[0.035, 0.03, 0.14, 10]} />
             <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
           </mesh>
         ))}
 
+        {/* Styled credenza tabletop decor: stacked art books + glowing candle + bud vase */}
+        <group position={[-0.64, 0.57, 0.12]}>
+          <mesh position={[0, 0.025, 0]}>
+            <boxGeometry args={[0.26, 0.04, 0.18]} />
+            <meshStandardMaterial color="#e6b89c" roughness={0.5} />
+          </mesh>
+          <mesh position={[0.01, 0.062, 0]}>
+            <boxGeometry args={[0.22, 0.035, 0.16]} />
+            <meshStandardMaterial color={theme.trim} roughness={0.5} />
+          </mesh>
+        </group>
+        <group position={[0.66, 0.57, 0.12]}>
+          <mesh position={[0, 0.07, 0]}>
+            <cylinderGeometry args={[0.05, 0.06, 0.14, 14]} />
+            <meshStandardMaterial color="#fae1cf" emissive="#ffd166" emissiveIntensity={0.45} />
+          </mesh>
+          <mesh position={[-0.16, 0.09, -0.02]}>
+            <cylinderGeometry args={[0.045, 0.035, 0.18, 12]} />
+            <meshStandardMaterial color="#f2dce4" roughness={0.35} />
+          </mesh>
+        </group>
+
         {/* Slim metallic bezel + glowing OLED display */}
-        <mesh position={[0, 1.18, 0]} castShadow>
-          <boxGeometry args={[1.82, 1.1, 0.07]} />
+        <mesh position={[0, 1.24, 0]} castShadow>
+          <boxGeometry args={[1.82, 1.08, 0.07]} />
           <meshStandardMaterial color="#1f1529" metalness={0.55} roughness={0.28} />
         </mesh>
-        <mesh position={[0, 1.18, 0.044]}>
-          <planeGeometry args={[1.66, 0.94]} />
+        <mesh position={[0, 1.24, 0.044]}>
+          <planeGeometry args={[1.66, 0.92]} />
           <meshStandardMaterial
             ref={screenRef}
             color={theme.glow}
@@ -513,7 +624,7 @@ export function FriendRoom3D({
         </mesh>
         <SignBoard
           text={`${friend.name}'s Wish`}
-          position={[0, 1.18, 0.062]}
+          position={[0, 1.24, 0.062]}
           width={1.5}
           height={0.4}
           bg="#1d1229"
@@ -524,7 +635,7 @@ export function FriendRoom3D({
         {/* Room nameplate */}
         <SignBoard
           text={`Room ${index + 1} · ${friend.name}`}
-          position={[0, 2.02, -0.18]}
+          position={[0, 2.08, -0.18]}
           width={1.68}
           height={0.34}
           bg="#1d1229"
@@ -533,19 +644,68 @@ export function FriendRoom3D({
         />
       </group>
 
-      {/* Cozy velvet accent armchair */}
-      <group position={[0.96, 0, -0.82]}>
-        <mesh position={[0, 0.25, 0]} castShadow>
-          <cylinderGeometry args={[0.33, 0.29, 0.34, 20]} />
-          <meshStandardMaterial map={textures?.rugMap} color={theme.rug} roughness={0.85} />
+      {/* Mid-Century Curved Velvet Lounge Armchair + Brass Martini Side Table */}
+      <group position={[0.88, 0, -0.86]}>
+        {/* Splayed brass legs */}
+        {[
+          [-0.24, -0.22],
+          [0.24, -0.22],
+          [-0.24, 0.22],
+          [0.24, 0.22],
+        ].map(([lx, lz], i) => (
+          <mesh key={i} position={[lx, 0.1, lz]}>
+            <cylinderGeometry args={[0.022, 0.018, 0.2, 8]} />
+            <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
+          </mesh>
+        ))}
+        {/* Thick seat base & cushioned top */}
+        <mesh position={[0, 0.26, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.64, 0.16, 0.62]} />
+          <meshStandardMaterial map={textures?.rugMap} color={theme.rug} roughness={0.86} />
         </mesh>
-        <mesh position={[0, 0.48, -0.2]} rotation={[0.12, 0, 0]} castShadow>
-          <boxGeometry args={[0.48, 0.26, 0.14]} />
+        <mesh position={[0, 0.38, 0.02]} castShadow>
+          <boxGeometry args={[0.56, 0.1, 0.54]} />
+          <meshStandardMaterial map={textures?.rugMap} color={theme.trim} roughness={0.88} />
+        </mesh>
+        {/* Upholstered curved backrest & side armrests */}
+        <mesh position={[0, 0.6, -0.24]} rotation={[0.08, 0, 0]} castShadow>
+          <boxGeometry args={[0.64, 0.44, 0.14]} />
           <meshStandardMaterial map={textures?.rugMap} color={theme.rug} roughness={0.88} />
         </mesh>
-        <mesh position={[0, 0.05, 0]}>
-          <cylinderGeometry args={[0.21, 0.21, 0.1, 16]} />
-          <meshStandardMaterial color="#e6b89c" metalness={0.72} roughness={0.24} />
+        {[-0.29, 0.29].map((ax, i) => (
+          <mesh key={i} position={[ax, 0.44, -0.02]} castShadow>
+            <boxGeometry args={[0.1, 0.28, 0.56]} />
+            <meshStandardMaterial map={textures?.rugMap} color={theme.rug} roughness={0.88} />
+          </mesh>
+        ))}
+        {/* Lumbar accent pillow */}
+        <mesh position={[0, 0.5, -0.1]} rotation={[-0.18, 0, 0.06]} castShadow>
+          <boxGeometry args={[0.32, 0.18, 0.09]} />
+          <meshStandardMaterial color="#fae1cf" roughness={0.85} />
+        </mesh>
+      </group>
+
+      {/* Marble Martini Side Table with Warm Glowing Dome Lamp */}
+      <group position={[1.66, 0, -0.96]}>
+        <mesh position={[0, 0.02, 0]}>
+          <cylinderGeometry args={[0.14, 0.15, 0.04, 16]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.26, 0]}>
+          <cylinderGeometry args={[0.024, 0.028, 0.48, 10]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.21, 0.21, 0.035, 22]} />
+          <meshStandardMaterial color="#efe6e8" roughness={0.24} metalness={0.1} />
+        </mesh>
+        <mesh position={[0, 0.58, 0]}>
+          <cylinderGeometry args={[0.026, 0.045, 0.14, 12]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.75} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.72, 0]}>
+          <sphereGeometry args={[0.11, 16, 12]} />
+          <meshStandardMaterial color="#fff3de" emissive="#fae1cf" emissiveIntensity={1.05} roughness={0.2} />
         </mesh>
       </group>
 

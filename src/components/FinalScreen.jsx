@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Heart, RotateCcw, Sparkles } from 'lucide-react';
-import { BIRTHDAY_CONFIG } from '../data';
+import { Eye, EyeOff, Heart, Lock, RotateCcw, Sparkles, Unlock, X } from 'lucide-react';
+import { BIRTHDAY_CONFIG, SECRET_VAULT } from '../data';
 
 /**
  * Stylized vector hand carrying the cake plate from the left.
@@ -315,7 +315,7 @@ export function FinalScreen({ onReplay, replayKey = 0, reducedMotion = false }) 
   };
 
   return (
-    <footer ref={sectionRef} id="finale" className="final-section" aria-label="Birthday Celebration">
+    <section ref={sectionRef} id="finale" className="final-section" aria-label="Birthday Celebration">
       <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />
 
       <div className="final-hearts" aria-hidden="true">
@@ -417,7 +417,182 @@ export function FinalScreen({ onReplay, replayKey = 0, reducedMotion = false }) 
           </div>
         )}
       </div>
-    </footer>
+    </section>
+  );
+}
+
+/**
+ * Closing site footer with pillars line, copyright notice, and right-aligned Secret Vault modal.
+ */
+export function SiteFooter() {
+  const [vaultOpen, setVaultOpen] = useState(false);
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const [letterOpened, setLetterOpened] = useState(false);
+  const [errorText, setErrorText] = useState('');
+
+  useEffect(() => {
+    if (!vaultOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setVaultOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [vaultOpen]);
+
+  const handleOpen = () => {
+    setErrorText('');
+    setVaultOpen(true);
+  };
+
+  const handleClose = () => {
+    setVaultOpen(false);
+  };
+
+  const handleUnlock = (e) => {
+    e.preventDefault();
+    if (passcodeInput.trim().toLowerCase() === String(SECRET_VAULT.passcode).trim().toLowerCase()) {
+      setUnlocked(true);
+      setErrorText('');
+    } else {
+      setErrorText('Incorrect passcode — try again.');
+    }
+  };
+
+  const handleLockAgain = () => {
+    setUnlocked(false);
+    setLetterOpened(false);
+    setPasscodeInput('');
+    setErrorText('');
+  };
+
+  return (
+    <>
+      <footer className="site-footer" aria-label="Site Footer">
+        <div className="site-footer-inner">
+          <p className="footer-pillars">
+            Creativity • Innovation • Leadership • Collaboration
+          </p>
+
+          <div className="footer-bottom-row">
+            <p className="footer-copyright">&copy; 2026 All rights reserved.</p>
+
+            <button type="button" className="secret-vault-btn" onClick={handleOpen}>
+              <Lock size={14} />
+              <span>Secret Vault</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {vaultOpen && (
+        <div
+          className="vault-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Secret Vault"
+          onClick={handleClose}
+        >
+          <div className="vault-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="vault-close-btn"
+              onClick={handleClose}
+              aria-label="Close Secret Vault"
+            >
+              <X size={18} />
+            </button>
+
+            {!unlocked ? (
+              <form className="vault-form" onSubmit={handleUnlock}>
+                <div className="vault-icon-badge" aria-hidden="true">
+                  <Lock size={22} />
+                </div>
+                <h3 className="vault-title">Secret Vault</h3>
+                <p className="vault-subtitle">
+                  Enter the secret passcode to unlock this hidden message.
+                </p>
+                {SECRET_VAULT.hint && (
+                  <p className="vault-hint">Hint: {SECRET_VAULT.hint}</p>
+                )}
+
+                <div className="vault-input-wrap">
+                  <input
+                    type={showPasscode ? 'text' : 'password'}
+                    className="vault-input"
+                    value={passcodeInput}
+                    onChange={(e) => {
+                      setPasscodeInput(e.target.value);
+                      if (errorText) setErrorText('');
+                    }}
+                    placeholder="Enter passcode"
+                    autoFocus
+                    aria-label="Secret Vault Passcode"
+                  />
+                  <button
+                    type="button"
+                    className="vault-eye-btn"
+                    onClick={() => setShowPasscode((v) => !v)}
+                    aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                  >
+                    {showPasscode ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+
+                {errorText && (
+                  <p className="vault-error" role="alert">
+                    {errorText}
+                  </p>
+                )}
+
+                <button type="submit" className="vault-submit-btn">
+                  <span>Unlock Vault</span>
+                </button>
+              </form>
+            ) : !letterOpened ? (
+              <div className="vault-unlocked">
+                <div className="vault-icon-badge unlocked" aria-hidden="true">
+                  <Unlock size={22} />
+                </div>
+                <h3 className="vault-title">Vault Unlocked</h3>
+
+                <button
+                  type="button"
+                  className="vault-envelope-btn"
+                  onClick={() => setLetterOpened(true)}
+                >
+                  <span className="vault-envelope-flap" aria-hidden="true" />
+                  <span className="vault-wax-seal" aria-hidden="true">
+                    <Heart size={18} fill="currentColor" />
+                  </span>
+                  <span className="vault-envelope-title">{SECRET_VAULT.envelopeLabel}</span>
+                  <span className="vault-envelope-hint">{SECRET_VAULT.envelopeHint}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="vault-unlocked vault-letter-open">
+                <h3 className="vault-title">{SECRET_VAULT.title}</h3>
+
+                <div className="vault-letter-sheet">
+                  <p className="vault-secret-message">{SECRET_VAULT.message}</p>
+                </div>
+
+                <div className="vault-actions">
+                  <button type="button" className="vault-lock-btn" onClick={handleLockAgain}>
+                    <Lock size={14} />
+                    <span>Lock Vault</span>
+                  </button>
+                  <button type="button" className="vault-submit-btn" onClick={handleClose}>
+                    <span>Close</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

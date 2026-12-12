@@ -1,6 +1,6 @@
 import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, Sparkles as DreiSparkles } from '@react-three/drei';
+import { Sparkles as DreiSparkles } from '@react-three/drei';
 import * as THREE from 'three';
 import { Elevator3D, SignBoard, getRoomTextures } from './Elevator';
 import { FriendRoom3D } from './FriendRoom';
@@ -103,10 +103,10 @@ export function evaluateJourneyState(timeline, progress, friends) {
   const introProgress = seg.kind === 'intro' ? localT : 1;
   let currentFloor = seg.floor;
 
-  let camX = -4.55;
+  let camX = -4.2;
   let camY = -2.85;
   let camZ = 9.4;
-  let lookX = -4.55;
+  let lookX = -4.2;
   let lookY = -2.2;
   let lookZ = 1.8;
 
@@ -116,23 +116,23 @@ export function evaluateJourneyState(timeline, progress, friends) {
     charY = 0;
     charZ = 0.42;
     charRotY = lerpAngle(0.18, 0.35, fly);
-    camX = lerp(-3.8, -4.45, fly);
-    camY = lerp(-2.85, 1.62, fly);
-    camZ = lerp(9.4, 5.25, fly);
-    lookX = lerp(-3.8, -4.45, fly);
-    lookY = lerp(-2.2, 1.24, fly);
-    lookZ = lerp(1.8, -0.25, fly);
+    camX = lerp(-4.2, -5.85, fly);
+    camY = lerp(-2.85, 1.88, fly);
+    camZ = lerp(9.4, 4.35, fly);
+    lookX = lerp(-4.2, -4.15, fly);
+    lookY = lerp(-2.2, 1.18, fly);
+    lookZ = lerp(1.8, -0.2, fly);
   } else if (seg.kind === 'explore') {
     const walkT = smoothstep(0.05, 0.96, localT);
     charX = lerp(-4.65, -2.4, walkT);
     charZ = lerp(0.42, 0.16, walkT);
     charRotY = lerpAngle(0.35, Math.PI * 0.48, smoothstep(0.02, 0.22, localT));
-    camX = lerp(-4.45, -2.2, smoothstep(0.0, 1.0, localT));
-    camY = 1.62;
-    camZ = 5.25;
-    lookX = lerp(-4.45, -1.9, smoothstep(0.0, 1.0, localT));
-    lookY = 1.24;
-    lookZ = -0.25;
+    camX = lerp(-5.85, -3.65, walkT);
+    camY = lerp(1.88, 1.68, walkT);
+    camZ = lerp(4.35, 4.55, walkT);
+    lookX = lerp(-4.15, -2.0, walkT);
+    lookY = lerp(1.18, 1.22, walkT);
+    lookZ = lerp(-0.2, -0.25, walkT);
   } else if (seg.kind === 'friend') {
     const idx = seg.friendIndex;
     const isLastFriend = idx === friends.length - 1;
@@ -142,7 +142,7 @@ export function evaluateJourneyState(timeline, progress, friends) {
     currentFloor = idx;
 
     if (idx === 0) {
-      const walkT = smoothstep(0.0, 0.32, localT);
+      const walkT = smoothstep(0.0, 0.36, localT);
       charX = lerp(-2.4, -0.78, walkT);
       charZ = lerp(0.16, 0.22, walkT);
       // Smooth continuous turn toward the TV screen as she arrives
@@ -154,9 +154,14 @@ export function evaluateJourneyState(timeline, progress, friends) {
       } else {
         charRotY = lerpAngle(viewYaw, exitYaw, smoothstep(0.88, 1.0, localT));
       }
-      camX = lerp(-2.2, -0.35, walkT);
+      camX = lerp(-3.65, -1.45, walkT);
+      camY = baseY + lerp(1.68, 1.62, walkT);
+      camZ = lerp(4.55, 4.95, walkT);
+      lookX = lerp(-2.0, -0.28, walkT);
+      lookY = baseY + lerp(1.22, 1.24, walkT);
+      lookZ = lerp(-0.25, -0.32, walkT);
     } else {
-      const walkT = smoothstep(0.0, 0.34, localT);
+      const walkT = smoothstep(0.0, 0.36, localT);
       charX = lerp(1.75, -0.78, walkT);
       charZ = lerp(-0.08, 0.22, walkT);
       const startYaw = -Math.PI * 0.5;
@@ -167,14 +172,14 @@ export function evaluateJourneyState(timeline, progress, friends) {
       } else {
         charRotY = lerpAngle(viewYaw, exitYaw, smoothstep(0.88, 1.0, localT));
       }
-      camX = lerp(0.95, -0.35, walkT);
+      // Sweep from right-3/4 entry angle across to cozy left-3/4 viewing angle
+      camX = lerp(2.95, -1.45, walkT);
+      camY = baseY + lerp(1.82, 1.62, walkT);
+      camZ = lerp(4.45, 4.95, walkT);
+      lookX = lerp(1.45, -0.28, walkT);
+      lookY = baseY + lerp(1.22, 1.24, walkT);
+      lookZ = lerp(-0.18, -0.32, walkT);
     }
-
-    camY = baseY + 1.62;
-    camZ = 5.15;
-    lookX = -0.28;
-    lookY = baseY + 1.24;
-    lookZ = -0.32;
 
     if (localT >= 0.36 && (isLastFriend ? localT <= 0.98 : localT <= 0.94)) {
       activeFriendIndex = idx;
@@ -188,8 +193,8 @@ export function evaluateJourneyState(timeline, progress, friends) {
       seg.friendIndex === -1 ? 'VIP Suite' : friends[seg.friendIndex]?.name || 'Next Room';
 
     if (localT < 0.26) {
-      // Steps 1-3: Walk to elevator vestibule, stop outside, doors slide open
-      const walkToDoor = smoothstep(0.0, 0.16, localT);
+      // Steps 1-3: Walk to elevator, over-shoulder camera follows toward opening doors
+      const walkToDoor = smoothstep(0.0, 0.2, localT);
       charX = lerp(-0.78, 1.98, walkToDoor);
       charY = startY;
       charZ = lerp(0.22, -0.08, walkToDoor);
@@ -197,16 +202,28 @@ export function evaluateJourneyState(timeline, progress, friends) {
       cabinY = startY;
       doorOpen = smoothstep(0.16, 0.25, localT);
       currentFloor = seg.fromFloor;
-    } else if (localT < 0.52) {
-      // Steps 4-5: Enter cabin, move to center, turn smoothly to face forward
-      const enterT = smoothstep(0.26, 0.44, localT);
-      charX = lerp(1.98, 3.12, enterT);
+      camX = lerp(-1.45, 0.55, walkToDoor);
+      camY = startY + lerp(1.62, 1.56, walkToDoor);
+      camZ = lerp(4.95, 4.15, walkToDoor);
+      lookX = lerp(-0.28, 2.15, walkToDoor);
+      lookY = startY + lerp(1.24, 1.22, walkToDoor);
+      lookZ = lerp(-0.32, -0.12, walkToDoor);
+    } else if (localT < 0.54) {
+      // Steps 4-5: Enter cabin while camera orbits smoothly to panoramic right-3/4 corner
+      const enterT = smoothstep(0.26, 0.5, localT);
+      charX = lerp(1.98, 3.12, smoothstep(0.26, 0.44, localT));
       charY = startY;
       charZ = -0.08;
       charRotY = lerpAngle(Math.PI * 0.5, 0, smoothstep(0.4, 0.51, localT));
       cabinY = startY;
       doorOpen = 1;
       currentFloor = seg.fromFloor;
+      camX = lerp(0.55, 4.25, enterT);
+      camY = startY + lerp(1.56, 1.62, enterT);
+      camZ = lerp(4.15, 4.35, enterT);
+      lookX = lerp(2.15, 2.95, enterT);
+      lookY = startY + 1.22;
+      lookZ = -0.12;
     } else if (localT < 0.59) {
       // Steps 6-7: Doors close smoothly & floor indicator activates
       charX = 3.12;
@@ -214,10 +231,16 @@ export function evaluateJourneyState(timeline, progress, friends) {
       charZ = -0.08;
       charRotY = 0;
       cabinY = startY;
-      doorOpen = 1 - smoothstep(0.52, 0.585, localT);
+      doorOpen = 1 - smoothstep(0.54, 0.585, localT);
       currentFloor = seg.fromFloor;
+      camX = 4.25;
+      camY = startY + 1.62;
+      camZ = 4.35;
+      lookX = 2.95;
+      lookY = startY + 1.22;
+      lookZ = -0.12;
     } else if (localT < 0.81) {
-      // Steps 8-10: Smooth eased elevator ascent to next floor
+      // Steps 8-10: Eased elevator ascent with subtle low-to-level shaft tracking angle
       const rideT = easeInOutCubic((localT - 0.59) / (0.81 - 0.59));
       const y = lerp(startY, endY, rideT);
       charX = 3.12;
@@ -228,8 +251,14 @@ export function evaluateJourneyState(timeline, progress, friends) {
       doorOpen = 0;
       elevatorRiding = true;
       currentFloor = rideT < 0.5 ? seg.fromFloor : seg.toFloor;
+      camX = lerp(4.25, 3.85, rideT);
+      camY = y + lerp(1.42, 1.72, rideT);
+      camZ = lerp(4.35, 4.85, rideT);
+      lookX = lerp(2.95, 2.75, rideT);
+      lookY = y + 1.24;
+      lookZ = -0.12;
     } else if (localT < 0.90) {
-      // Steps 11-12: Floor arrives, doors slide open smoothly, character prepares to exit
+      // Steps 11-12: Floor arrives, doors open, camera holds crisp 3/4 glass view
       charX = 3.12;
       charY = endY;
       charZ = -0.08;
@@ -237,8 +266,14 @@ export function evaluateJourneyState(timeline, progress, friends) {
       cabinY = endY;
       doorOpen = smoothstep(0.81, 0.89, localT);
       currentFloor = seg.toFloor;
+      camX = 3.85;
+      camY = endY + 1.72;
+      camZ = 4.85;
+      lookX = 2.75;
+      lookY = endY + 1.24;
+      lookZ = -0.12;
     } else {
-      // Steps 13-14: Exit elevator cleanly into destination room and doors close behind
+      // Steps 13-14: Exit elevator into destination room as camera swings behind into room view
       const outT = smoothstep(0.9, 1.0, localT);
       charX = lerp(3.12, 1.75, outT);
       charY = endY;
@@ -247,17 +282,13 @@ export function evaluateJourneyState(timeline, progress, friends) {
       cabinY = endY;
       doorOpen = 1 - smoothstep(0.93, 1.0, localT);
       currentFloor = seg.toFloor;
+      camX = lerp(3.85, 2.95, outT);
+      camY = endY + lerp(1.72, 1.82, outT);
+      camZ = lerp(4.85, 4.45, outT);
+      lookX = lerp(2.75, 1.45, outT);
+      lookY = endY + lerp(1.24, 1.22, outT);
+      lookZ = lerp(-0.12, -0.18, outT);
     }
-
-    camX = lerp(0.55, 2.25, smoothstep(0.0, 0.34, localT));
-    if (localT > 0.82) {
-      camX = lerp(2.25, 0.95, smoothstep(0.82, 1.0, localT));
-    }
-    camY = cabinY + 1.56;
-    camZ = elevatorRiding ? 5.65 : 5.3;
-    lookX = lerp(charX, 2.15, 0.42);
-    lookY = cabinY + 1.24;
-    lookZ = -0.15;
   }
 
   return {
@@ -717,92 +748,202 @@ function MainEntryLounge3D({ isNear = true }) {
         <meshStandardMaterial map={textures?.wallMap} color="#341e3e" roughness={0.72} />
       </mesh>
 
-      {/* Welcome Marquee Banner */}
+      {/* Fluted Walnut Feature Backdrop Behind Sofa */}
+      {[-0.4, -0.1, 0.2, 0.5, 0.8, 1.1].map((sx, i) => (
+        <mesh key={i} position={[sx, 1.48, -1.52]} castShadow>
+          <boxGeometry args={[0.09, 2.58, 0.04]} />
+          <meshStandardMaterial map={textures?.woodMap} color="#6b4436" roughness={0.48} />
+        </mesh>
+      ))}
+
+      {/* Welcome Marquee Banner + Flanking Framed Art Prints */}
       <SignBoard
         text="HAPPY BIRTHDAY!"
-        position={[0.28, 2.38, -1.48]}
+        position={[0.35, 2.38, -1.46]}
         width={2.48}
         height={0.46}
         bg="#1d1126"
         color="#fae1cf"
         fontSize={42}
       />
-
-      {/* Gift stack with satin ribbons */}
-      <group position={[-1.45, 0, -0.96]}>
-        <mesh position={[0, 0.28, 0]} castShadow>
-          <boxGeometry args={[0.54, 0.56, 0.54]} />
-          <meshStandardMaterial color="#68458c" roughness={0.42} />
+      <group position={[-1.48, 2.02, -1.52]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.56, 0.68, 0.05]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.65} roughness={0.28} />
         </mesh>
-        <mesh position={[0, 0.58, 0]}>
-          <boxGeometry args={[0.58, 0.08, 0.58]} />
-          <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.28} />
+        <mesh position={[0, 0, 0.032]}>
+          <planeGeometry args={[0.42, 0.54]} />
+          <meshStandardMaterial color="#241733" roughness={0.6} />
         </mesh>
-        <mesh position={[0, 0.8, 0]} castShadow>
-          <boxGeometry args={[0.36, 0.36, 0.36]} />
-          <meshStandardMaterial color="#a63c67" roughness={0.42} />
+        <mesh position={[0, 0.02, 0.042]}>
+          <octahedronGeometry args={[0.085, 0]} />
+          <meshStandardMaterial color="#fae1cf" emissive="#e6b89c" emissiveIntensity={0.85} />
         </mesh>
       </group>
 
-      {/* Realistic Velvet Sofa with Rolled Arms, Brass Legs & Throw Pillow */}
-      <group position={[0.42, 0, -0.94]}>
+      {/* Left-Wall Tall Arched Brass Mirror & Entryway Console Table */}
+      <group position={[-2.15, 1.66, 0.16]} rotation={[0, Math.PI / 2, 0]}>
+        <mesh>
+          <boxGeometry args={[0.78, 1.32, 0.04]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.74} roughness={0.24} />
+        </mesh>
+        <mesh position={[0, 0, 0.024]}>
+          <planeGeometry args={[0.66, 1.2]} />
+          <meshStandardMaterial color="#3c2a4d" metalness={0.86} roughness={0.14} />
+        </mesh>
+      </group>
+      <group position={[-1.98, 0, 0.16]}>
+        <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.38, 0.52, 1.08]} />
+          <meshStandardMaterial map={textures?.woodMap} color="#7d5242" roughness={0.44} />
+        </mesh>
+        <mesh position={[0, 0.67, -0.22]} castShadow>
+          <boxGeometry args={[0.2, 0.13, 0.28]} />
+          <meshStandardMaterial color="#e6b89c" roughness={0.48} />
+        </mesh>
+        <mesh position={[0, 0.72, 0.22]}>
+          <cylinderGeometry args={[0.07, 0.05, 0.24, 14]} />
+          <meshStandardMaterial color="#f2dce4" roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0.88, 0.22]}>
+          <dodecahedronGeometry args={[0.11, 1]} />
+          <meshStandardMaterial color="#3c9477" roughness={0.62} />
+        </mesh>
+      </group>
+
+      {/* Tiered Satin Birthday Gift Stack with Ribbon Bows */}
+      <group position={[-1.52, 0, -1.04]}>
+        <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.52, 0.48, 0.52]} />
+          <meshStandardMaterial color="#68458c" roughness={0.42} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]}>
+          <boxGeometry args={[0.56, 0.07, 0.56]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.58} roughness={0.26} />
+        </mesh>
+        <mesh position={[0, 0.7, 0]} castShadow>
+          <boxGeometry args={[0.35, 0.34, 0.35]} />
+          <meshStandardMaterial color="#a63c67" roughness={0.42} />
+        </mesh>
+        <mesh position={[0, 0.89, 0]}>
+          <boxGeometry args={[0.38, 0.05, 0.38]} />
+          <meshStandardMaterial color="#fae1cf" metalness={0.55} roughness={0.28} />
+        </mesh>
+        <mesh position={[-0.07, 0.95, 0]} rotation={[0, 0, 0.4]}>
+          <torusGeometry args={[0.06, 0.018, 8, 14]} />
+          <meshStandardMaterial color="#fae1cf" metalness={0.5} roughness={0.28} />
+        </mesh>
+        <mesh position={[0.07, 0.95, 0]} rotation={[0, 0, -0.4]}>
+          <torusGeometry args={[0.06, 0.018, 8, 14]} />
+          <meshStandardMaterial color="#fae1cf" metalness={0.5} roughness={0.28} />
+        </mesh>
+      </group>
+
+      {/* Realistic Velvet Sofa with Cushions, Throw Blanket, Brass Legs & 3 Pillows */}
+      <group position={[0.42, 0, -0.98]}>
         <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.18, 0.24, 0.68]} />
+          <boxGeometry args={[1.34, 0.24, 0.7]} />
           <meshStandardMaterial map={textures?.rugMap} color="#87385d" roughness={0.85} />
         </mesh>
-        <mesh position={[-0.27, 0.37, 0.02]} castShadow>
-          <boxGeometry args={[0.5, 0.12, 0.6]} />
+        <mesh position={[-0.3, 0.37, 0.02]} castShadow>
+          <boxGeometry args={[0.56, 0.12, 0.62]} />
           <meshStandardMaterial map={textures?.rugMap} color="#99426b" roughness={0.88} />
         </mesh>
-        <mesh position={[0.27, 0.37, 0.02]} castShadow>
-          <boxGeometry args={[0.5, 0.12, 0.6]} />
+        <mesh position={[0.3, 0.37, 0.02]} castShadow>
+          <boxGeometry args={[0.56, 0.12, 0.62]} />
           <meshStandardMaterial map={textures?.rugMap} color="#99426b" roughness={0.88} />
         </mesh>
-        <mesh position={[0, 0.56, -0.24]} castShadow>
-          <boxGeometry args={[1.18, 0.52, 0.18]} />
+        <mesh position={[0, 0.58, -0.25]} castShadow>
+          <boxGeometry args={[1.34, 0.54, 0.18]} />
           <meshStandardMaterial map={textures?.rugMap} color="#783051" roughness={0.88} />
         </mesh>
-        {[-0.56, 0.56].map((ax, i) => (
+        {[-0.63, 0.63].map((ax, i) => (
           <mesh key={i} position={[ax, 0.42, 0]} castShadow>
-            <boxGeometry args={[0.14, 0.42, 0.68]} />
+            <boxGeometry args={[0.14, 0.42, 0.7]} />
             <meshStandardMaterial map={textures?.rugMap} color="#783051" roughness={0.88} />
           </mesh>
         ))}
+        {/* Knit throw blanket draped over right arm */}
+        <mesh position={[0.63, 0.52, 0.06]} castShadow>
+          <boxGeometry args={[0.16, 0.28, 0.44]} />
+          <meshStandardMaterial map={textures?.rugMap} color="#f0d9cd" roughness={0.92} />
+        </mesh>
         {[
-          [-0.5, -0.24],
-          [0.5, -0.24],
-          [-0.5, 0.24],
-          [0.5, 0.24],
+          [-0.56, -0.25],
+          [0.56, -0.25],
+          [-0.56, 0.25],
+          [0.56, 0.25],
         ].map(([lx, lz], i) => (
           <mesh key={i} position={[lx, 0.05, lz]}>
             <cylinderGeometry args={[0.025, 0.02, 0.12, 8]} />
             <meshStandardMaterial color="#e6b89c" metalness={0.75} roughness={0.25} />
           </mesh>
         ))}
-        <mesh position={[-0.32, 0.52, -0.06]} rotation={[0.1, 0.15, 0.22]} castShadow>
-          <boxGeometry args={[0.24, 0.24, 0.1]} />
+        {/* Three layered velvet & linen pillows */}
+        <mesh position={[-0.4, 0.53, -0.07]} rotation={[0.12, 0.18, 0.22]} castShadow>
+          <boxGeometry args={[0.25, 0.25, 0.1]} />
           <meshStandardMaterial color="#e6b89c" roughness={0.85} />
+        </mesh>
+        <mesh position={[0.38, 0.53, -0.07]} rotation={[0.12, -0.2, -0.18]} castShadow>
+          <boxGeometry args={[0.24, 0.24, 0.1]} />
+          <meshStandardMaterial color="#fae1cf" roughness={0.85} />
+        </mesh>
+        <mesh position={[0.02, 0.51, -0.08]} rotation={[0.15, 0, 0]} castShadow>
+          <boxGeometry args={[0.28, 0.2, 0.09]} />
+          <meshStandardMaterial color="#c97b97" roughness={0.85} />
         </mesh>
       </group>
 
-      {/* Round Marble & Brass Side Table with Lit Candle */}
-      <group position={[-0.58, 0, -0.84]}>
-        <mesh position={[0, 0.22, 0]}>
-          <cylinderGeometry args={[0.03, 0.03, 0.42, 10]} />
+      {/* Round Travertine Marble & Brass Coffee Table with Brass Tray & Candle */}
+      <group position={[-0.64, 0, -0.84]}>
+        <mesh position={[0, 0.02, 0]}>
+          <cylinderGeometry args={[0.16, 0.18, 0.04, 18]} />
           <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
         </mesh>
-        <mesh position={[0, 0.44, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.26, 0.26, 0.04, 24]} />
-          <meshStandardMaterial color="#efe6e8" roughness={0.25} metalness={0.1} />
+        <mesh position={[0, 0.23, 0]}>
+          <cylinderGeometry args={[0.032, 0.032, 0.42, 10]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
         </mesh>
-        <mesh position={[0, 0.52, 0]}>
-          <cylinderGeometry args={[0.045, 0.045, 0.12, 12]} />
-          <meshStandardMaterial color="#fae1cf" emissive="#ffd166" emissiveIntensity={0.6} />
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.29, 0.29, 0.045, 26]} />
+          <meshStandardMaterial color="#efe6e8" roughness={0.24} metalness={0.1} />
+        </mesh>
+        <mesh position={[0, 0.48, 0]}>
+          <cylinderGeometry args={[0.15, 0.15, 0.015, 18]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.76} roughness={0.24} />
+        </mesh>
+        <mesh position={[-0.04, 0.54, 0]}>
+          <cylinderGeometry args={[0.042, 0.042, 0.11, 12]} />
+          <meshStandardMaterial color="#fae1cf" emissive="#ffd166" emissiveIntensity={0.65} />
+        </mesh>
+        <mesh position={[0.07, 0.52, 0.03]}>
+          <cylinderGeometry args={[0.036, 0.028, 0.07, 12]} />
+          <meshStandardMaterial color="#c97b97" roughness={0.35} />
+        </mesh>
+      </group>
+
+      {/* Tall Potted Olive Tree in Fluted Planter by the Right Corner */}
+      <group position={[1.82, 0, -1.04]}>
+        <mesh position={[0, 0.24, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.2, 0.15, 0.48, 16]} />
+          <meshStandardMaterial color="#e0cabf" roughness={0.55} />
+        </mesh>
+        <mesh position={[0, 0.68, 0]}>
+          <cylinderGeometry args={[0.026, 0.034, 0.44, 8]} />
+          <meshStandardMaterial color="#594132" roughness={0.78} />
+        </mesh>
+        <mesh position={[-0.09, 0.88, 0.04]} castShadow>
+          <dodecahedronGeometry args={[0.21, 1]} />
+          <meshStandardMaterial color="#348c6f" roughness={0.62} />
+        </mesh>
+        <mesh position={[0.1, 1.0, -0.04]} castShadow>
+          <dodecahedronGeometry args={[0.18, 1]} />
+          <meshStandardMaterial color="#42a384" roughness={0.6} />
         </mesh>
       </group>
 
       {/* Warm Standing Brass Floor Lamp */}
-      <group position={[1.48, 0, -1.04]}>
+      <group position={[1.38, 0, -1.08]}>
         <mesh position={[0, 0.03, 0]}>
           <cylinderGeometry args={[0.16, 0.18, 0.05, 16]} />
           <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
@@ -822,23 +963,29 @@ function MainEntryLounge3D({ isNear = true }) {
         </mesh>
       </group>
 
-      {/* Floating metallic champagne & rose balloons */}
-      <Float speed={2.0} floatIntensity={0.28}>
-        <group position={[-1.56, 2.1, -0.8]}>
-          <mesh position={[-0.14, 0, 0]} castShadow>
-            <sphereGeometry args={[0.18, 18, 16]} />
-            <meshStandardMaterial color="#c95b84" metalness={0.45} roughness={0.18} />
-          </mesh>
-          <mesh position={[0.15, 0.17, 0.08]} castShadow>
-            <sphereGeometry args={[0.16, 18, 16]} />
-            <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.18} />
-          </mesh>
-          <mesh position={[0.02, -0.14, -0.08]} castShadow>
-            <sphereGeometry args={[0.15, 18, 16]} />
-            <meshStandardMaterial color="#8c63b8" metalness={0.35} roughness={0.22} />
-          </mesh>
-        </group>
-      </Float>
+      {/* Anchored Champagne & Rose Balloon Stand (grounded solidly with brass stand & rods) */}
+      <group position={[-1.08, 0, -1.16]}>
+        <mesh position={[0, 0.025, 0]}>
+          <cylinderGeometry args={[0.14, 0.16, 0.05, 16]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.78} roughness={0.22} />
+        </mesh>
+        <mesh position={[0, 0.92, 0]}>
+          <cylinderGeometry args={[0.012, 0.014, 1.8, 8]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.75} roughness={0.25} />
+        </mesh>
+        <mesh position={[-0.14, 1.72, 0.04]} castShadow>
+          <sphereGeometry args={[0.17, 18, 16]} />
+          <meshStandardMaterial color="#c95b84" metalness={0.45} roughness={0.18} />
+        </mesh>
+        <mesh position={[0.14, 1.9, 0.06]} castShadow>
+          <sphereGeometry args={[0.15, 18, 16]} />
+          <meshStandardMaterial color="#e6b89c" metalness={0.55} roughness={0.18} />
+        </mesh>
+        <mesh position={[0.0, 1.58, -0.06]} castShadow>
+          <sphereGeometry args={[0.14, 18, 16]} />
+          <meshStandardMaterial color="#8c63b8" metalness={0.35} roughness={0.22} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -903,47 +1050,25 @@ function WorldDirector({ progressRef, timeline, friends, reducedMotion, children
       camera.updateProjectionMatrix();
     }
 
-    const mobilePullback = isNarrowMobile ? clamp01((0.85 - aspect) / 0.42) * 2.55 : 0;
-    const hasCardOverlay = s.activeFriendIndex >= 0;
-    // On mobile, lift camera & look slightly down on room so it sits cleanly above the bottom card
-    const mobileLookDrop = isNarrowMobile && hasCardOverlay ? -0.58 : 0;
-    const desktopPanOffset = !isNarrowMobile && s.activeFriendIndex >= 0 ? 0.58 : 0;
+    // Preserve exact 3D perspective angle on narrow mobile via sightline pullback
+    const mobileScale = isNarrowMobile ? clamp01((0.85 - aspect) / 0.42) * 0.52 : 0;
+    const mobileLookDrop = isNarrowMobile ? -0.34 * smoothstep(0.25, 1.0, s.introProgress) : 0;
 
-    const swayX = Math.sin(clock.elapsedTime * 0.65) * 0.018;
-    const swayY = Math.cos(clock.elapsedTime * 0.5) * 0.014;
+    const targetLookX = s.lookX;
+    const targetLookY = s.lookY + mobileLookDrop;
+    const targetLookZ = s.lookZ;
 
-    camera.position.x = THREE.MathUtils.damp(
-      camera.position.x,
-      s.camX + desktopPanOffset + swayX,
-      8.0,
-      dt
-    );
-    camera.position.y = THREE.MathUtils.damp(
-      camera.position.y,
-      s.camY + mobilePullback * 0.14 + swayY,
-      8.0,
-      dt
-    );
-    camera.position.z = THREE.MathUtils.damp(
-      camera.position.z,
-      s.camZ + mobilePullback,
-      8.0,
-      dt
-    );
+    const targetCamX = targetLookX + (s.camX - s.lookX) * (1 + mobileScale);
+    const targetCamY = targetLookY + (s.camY - s.lookY) * (1 + mobileScale * 0.55);
+    const targetCamZ = targetLookZ + (s.camZ - s.lookZ) * (1 + mobileScale);
 
-    lookTargetRef.current.x = THREE.MathUtils.damp(
-      lookTargetRef.current.x,
-      s.lookX + desktopPanOffset,
-      8.5,
-      dt
-    );
-    lookTargetRef.current.y = THREE.MathUtils.damp(
-      lookTargetRef.current.y,
-      s.lookY + mobileLookDrop,
-      8.5,
-      dt
-    );
-    lookTargetRef.current.z = THREE.MathUtils.damp(lookTargetRef.current.z, s.lookZ, 8.5, dt);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX, 8.5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY, 8.5, dt);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCamZ, 8.5, dt);
+
+    lookTargetRef.current.x = THREE.MathUtils.damp(lookTargetRef.current.x, targetLookX, 8.5, dt);
+    lookTargetRef.current.y = THREE.MathUtils.damp(lookTargetRef.current.y, targetLookY, 8.5, dt);
+    lookTargetRef.current.z = THREE.MathUtils.damp(lookTargetRef.current.z, targetLookZ, 8.5, dt);
 
     camera.lookAt(lookTargetRef.current);
   });

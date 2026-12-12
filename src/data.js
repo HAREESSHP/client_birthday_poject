@@ -11,6 +11,16 @@ export const BIRTHDAY_CONFIG = {
     'Thank you for filling every single day with warmth, laughter, and magic. Here is to another unforgettable year of adventures together.',
 };
 
+export const SECRET_VAULT = {
+  passcode: '1312',
+  hint: '',
+  envelopeLabel: 'A Letter For You',
+  envelopeHint: 'Tap the letter to open',
+  title: 'From the Secret Vault',
+  message:
+    'May this new year bring you fearless curiosity, unforgettable wins, and endless reasons to smile. Happy Birthday once more — keep shining!',
+};
+
 /**
  * Dynamic friends list.
  * Add or remove friends here — the 3D elevator, rooms, and scroll timeline
@@ -18,7 +28,7 @@ export const BIRTHDAY_CONFIG = {
  *
  * Supported themes:
  * 'pastel-pink' | 'starry-lavender' | 'sunny-peach' | 'mint-garden'
- * 'midnight-sapphire' | 'golden-disco' | 'ruby-velvet'
+ * 'midnight-sapphire' | 'golden-disco' | 'ruby-velvet' | 'pearl-plum'
  */
 export const FRIENDS = [
   {
@@ -76,6 +86,14 @@ export const FRIENDS = [
     message: '',
     videoPath: '/videos/SANJANA.mp4',
     theme: 'ruby-velvet',
+  },
+  {
+    id: 'friend-8',
+    name: 'Sahithi',
+    relation: '',
+    message: '',
+    videoPath: '/videos/SAHITHI.mp4',
+    theme: 'pearl-plum',
   },
 ];
 
@@ -198,6 +216,16 @@ export const ROOM_THEMES = {
     accent: '#f06b95',
     glow: '#ffd1df',
     propStyle: 'blossoms',
+  },
+  'pearl-plum': {
+    label: 'Pearl Amethyst Lounge',
+    wall: '#2b1e3d',
+    trim: '#d6a4e8',
+    floor: '#1f152e',
+    rug: '#613a78',
+    accent: '#cfa0f0',
+    glow: '#f3dfff',
+    propStyle: 'candles',
   },
 };
 
